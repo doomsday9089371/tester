@@ -1,0 +1,632 @@
+<header>
+  <button id="micButton">🎤 Speak Catch</button>
+  <button id="tournamentButton">🏆 Tournament</button>
+</header>
+
+<section id="trackerSection">
+  <h2>Catch Tracker</h2>
+  <table id="catchTable">
+    <tr>
+      <th>Fisch Name</th>
+      <th>Weight</th>
+      <th>Mutations</th>
+      <th>Value</th>
+    </tr>
+  </table>
+</section>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Fisch Voice Tracker & Tournament</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #050816;
+      color: #e5e7eb;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      background: #0b1020;
+      border-bottom: 1px solid #1f2937;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 {
+      font-size: 18px;
+      margin: 0;
+      color: #f9fafb;
+    }
+
+    .btn {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #111827;
+      color: #e5e7eb;
+      border: 1px solid #374151;
+      transition: background 0.15s, transform 0.05s, box-shadow 0.15s;
+    }
+
+    .btn:hover {
+      background: #1f2937;
+      box-shadow: 0 0 0 1px #4b5563;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      border-color: #1d4ed8;
+      color: #f9fafb;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+      box-shadow: 0 0 0 1px #3b82f6;
+    }
+
+    .btn-danger {
+      background: #b91c1c;
+      border-color: #7f1d1d;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 20px auto 40px;
+      padding: 0 16px;
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 20px;
+      color: #f9fafb;
+    }
+
+    .card {
+      background: #020617;
+      border-radius: 12px;
+      padding: 16px 18px 20px;
+      border: 1px solid #1f2937;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      margin-bottom: 20px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #9ca3af;
+      margin-bottom: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid #111827;
+    }
+
+    th {
+      background: #020617;
+      color: #9ca3af;
+      font-weight: 500;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tr:nth-child(even) td {
+      background: #020617;
+    }
+
+    tr:nth-child(odd) td {
+      background: #020617;
+    }
+
+    .table-wrapper {
+      max-height: 320px;
+      overflow-y: auto;
+      border-radius: 10px;
+      border: 1px solid #111827;
+      background: #020617;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: #020617;
+      border: 1px solid #1f2937;
+      color: #9ca3af;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    .pill-dot.red {
+      background: #ef4444;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-text {
+      font-size: 13px;
+      color: #9ca3af;
+    }
+
+    .status-text strong {
+      color: #e5e7eb;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #111827;
+      color: #9ca3af;
+      border: 1px solid #1f2937;
+    }
+
+    .tag-user {
+      background: rgba(59, 130, 246, 0.15);
+      border-color: #3b82f6;
+      color: #bfdbfe;
+    }
+
+    .tag-ai {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: #10b981;
+      color: #a7f3d0;
+    }
+
+    .scoreboard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    .score-pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #020617;
+      border: 1px solid #1f2937;
+      color: #e5e7eb;
+    }
+
+    .score-pill span {
+      color: #9ca3af;
+      font-size: 12px;
+    }
+
+    .muted {
+      color: #6b7280;
+      font-size: 12px;
+    }
+
+    .small {
+      font-size: 12px;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .status-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Fisch Voice Tracker</h1>
+    <div style="display:flex; gap:8px;">
+      <button id="micButton" class="btn btn-primary">
+        🎤 Speak Catch
+      </button>
+      <button id="tournamentButton" class="btn">
+        🏆 Tournament
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Catch Tracker -->
+    <section class="card" id="trackerSection">
+      <div class="status-row">
+        <div>
+          <h2>Catch Tracker</h2>
+          <div class="subtitle">
+            Click <strong>“Speak Catch”</strong> and say:
+            <span class="muted">“Frostjaw Pike, 12.4 pounds, 2 mutations, value 320”</span>
+          </div>
+        </div>
+        <div class="pill" id="micStatusPill">
+          <span class="pill-dot red" id="micDot"></span>
+          <span id="micStatusText">Mic idle</span>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="catchTable">
+          <thead>
+            <tr>
+              <th>Fisch Name</th>
+              <th>Weight</th>
+              <th>Mutations</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- User catches go here -->
+          </tbody>
+        </table>
+      </div>
+      <p class="muted small" style="margin-top:8px;">
+        Tip: Speak your catch as four parts, separated by commas:
+        <strong>name, weight, mutations, value</strong>.
+      </p>
+    </section>
+
+    <!-- Tournament -->
+    <section class="card hidden" id="tournamentSection">
+      <div class="status-row">
+        <div>
+          <h2>Tournament Mode</h2>
+          <div class="subtitle">
+            You compete with simulated AI players. Your spoken catches count as your score.
+          </div>
+        </div>
+        <div>
+          <button id="endTournamentButton" class="btn btn-danger small">
+            End Tournament
+          </button>
+        </div>
+      </div>
+
+      <div id="tournamentStatus" class="status-text">
+        <strong>Status:</strong> Not running
+      </div>
+
+      <div class="scoreboard" id="scoreboard">
+        <!-- Score pills -->
+      </div>
+
+      <div class="table-wrapper" style="margin-top:12px;">
+        <table id="tournamentTable">
+          <thead>
+            <tr>
+              <th>Player</th>
+              <th>Fisch</th>
+              <th>Weight</th>
+              <th>Mutations</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Tournament catches go here -->
+          </tbody>
+        </table>
+      </div>
+
+      <p class="muted small" style="margin-top:8px;">
+        While the tournament is active, your <strong>“Speak Catch”</strong> button still works and adds
+        catches for <strong>you</strong> into the tournament.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    // --- DOM elements ---
+    const micButton = document.getElementById("micButton");
+    const tournamentButton = document.getElementById("tournamentButton");
+    const endTournamentButton = document.getElementById("endTournamentButton");
+
+    const micStatusPill = document.getElementById("micStatusPill");
+    const micDot = document.getElementById("micDot");
+    const micStatusText = document.getElementById("micStatusText");
+
+    const trackerSection = document.getElementById("trackerSection");
+    const tournamentSection = document.getElementById("tournamentSection");
+
+    const catchTableBody = document.querySelector("#catchTable tbody");
+    const tournamentTableBody = document.querySelector("#tournamentTable tbody");
+    const tournamentStatus = document.getElementById("tournamentStatus");
+    const scoreboard = document.getElementById("scoreboard");
+
+    // --- Speech recognition setup ---
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let micAvailable = !!SpeechRecognition;
+
+    if (micAvailable) {
+      recognition = new SpeechRecognition();
+      recognition.lang = "en-US";
+      recognition.continuous = false;
+      recognition.interimResults = false;
+    } else {
+      micButton.disabled = true;
+      micButton.textContent = "Mic not supported";
+      micStatusText.textContent = "Mic unavailable";
+    }
+
+    function setMicState(active) {
+      if (active) {
+        micDot.classList.remove("red");
+        micStatusText.textContent = "Listening…";
+      } else {
+        micDot.classList.add("red");
+        micStatusText.textContent = "Mic idle";
+      }
+    }
+
+    // --- Catch parsing ---
+    function parseCatch(text) {
+      // Expecting: "name, weight, mutations, value"
+      const parts = text.split(",");
+      const name = (parts[0] || "").trim();
+      const weight = (parts[1] || "").trim();
+      const mutations = (parts[2] || "").trim();
+      const value = (parts[3] || "").trim();
+
+      return { name, weight, mutations, value };
+    }
+
+    // --- Add to tracker table ---
+    function addCatchToTracker(catchData) {
+      if (!catchData.name && !catchData.weight && !catchData.mutations && !catchData.value) return;
+
+      const row = catchTableBody.insertRow(-1);
+      row.insertCell(0).innerText = catchData.name || "-";
+      row.insertCell(1).innerText = catchData.weight || "-";
+      row.insertCell(2).innerText = catchData.mutations || "-";
+      row.insertCell(3).innerText = catchData.value || "-";
+    }
+
+    // --- Tournament state ---
+    let tournamentActive = false;
+    let aiPlayers = [];
+    let aiTimer = null;
+
+    const userId = "You";
+    const aiNames = ["AquaBot", "RodMaster", "FishLord", "DeepDiver", "TideSeer", "HookWarden"];
+
+    const scores = {}; // { playerName: totalValue }
+
+    function resetTournament() {
+      tournamentActive = false;
+      aiPlayers = [];
+      scores[userId] = 0;
+      clearTimeout(aiTimer);
+      aiTimer = null;
+      tournamentTableBody.innerHTML = "";
+      scoreboard.innerHTML = "";
+      tournamentStatus.innerHTML = "<strong>Status:</strong> Not running";
+    }
+
+    function startTournament() {
+      resetTournament();
+      tournamentActive = true;
+
+      // Create AI players
+      const count = 4;
+      aiPlayers = aiNames.slice(0, count).map(name => ({
+        name,
+        luck: Math.random()
+      }));
+
+      // Initialize scores
+      scores[userId] = 0;
+      aiPlayers.forEach(p => scores[p.name] = 0);
+
+      updateScoreboard();
+      tournamentStatus.innerHTML = "<strong>Status:</strong> Running — speak your catches to compete!";
+      runAISimulation();
+    }
+
+    function simulateAICatch(player) {
+      const fishList = [
+        "Minnow",
+        "Frostjaw Pike",
+        "Abyssal Tuna",
+        "Glacier Carp",
+        "Sunscale Bass",
+        "Stormfin"
+      ];
+
+      const name = fishList[Math.floor(Math.random() * fishList.length)];
+      const weight = (Math.random() * 25 + 0.5).toFixed(1) + " lbs";
+
+      const mutationRoll = Math.random();
+      let mutations = "none";
+      if (mutationRoll < 0.15) mutations = "1 mutation";
+      else if (mutationRoll < 0.25) mutations = "2 mutations";
+
+      const baseValue = Math.floor(Math.random() * 400) + 80;
+      const luckBonus = Math.floor(player.luck * 200);
+      const value = baseValue + luckBonus;
+
+      return { name, weight, mutations, value };
+    }
+
+    function addCatchToTournament(playerName, catchData, isUser = false) {
+      if (!catchData || !catchData.name) return;
+
+      const row = tournamentTableBody.insertRow(-1);
+
+      const playerCell = row.insertCell(0);
+      const nameCell = row.insertCell(1);
+      const weightCell = row.insertCell(2);
+      const mutationsCell = row.insertCell(3);
+      const valueCell = row.insertCell(4);
+
+      const tag = document.createElement("span");
+      tag.className = "tag " + (isUser ? "tag-user" : "tag-ai");
+      tag.textContent = isUser ? "You" : "AI";
+      playerCell.appendChild(tag);
+      playerCell.appendChild(document.createTextNode(" " + playerName));
+
+      nameCell.innerText = catchData.name || "-";
+      weightCell.innerText = catchData.weight || "-";
+      mutationsCell.innerText = catchData.mutations || "-";
+      valueCell.innerText = catchData.value || "-";
+
+      const numericValue = parseInt(catchData.value, 10);
+      if (!isNaN(numericValue)) {
+        scores[playerName] = (scores[playerName] || 0) + numericValue;
+        updateScoreboard();
+      }
+    }
+
+    function updateScoreboard() {
+      scoreboard.innerHTML = "";
+      const entries = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+
+      entries.forEach(([name, score]) => {
+        const pill = document.createElement("div");
+        pill.className = "score-pill";
+        pill.innerHTML = `<strong>${name}</strong> — ${score} <span>value</span>`;
+        scoreboard.appendChild(pill);
+      });
+    }
+
+    function runAISimulation() {
+      if (!tournamentActive) return;
+
+      aiPlayers.forEach(player => {
+        const aiCatch = simulateAICatch(player);
+        addCatchToTournament(player.name, aiCatch, false);
+      });
+
+      aiTimer = setTimeout(runAISimulation, 3000); // every 3 seconds
+    }
+
+    function endTournament() {
+      if (!tournamentActive) return;
+      tournamentActive = false;
+      clearTimeout(aiTimer);
+      aiTimer = null;
+
+      // Determine winner
+      const entries = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+      if (entries.length === 0) {
+        tournamentStatus.innerHTML = "<strong>Status:</strong> Ended — no catches recorded.";
+        return;
+      }
+
+      const [winnerName, winnerScore] = entries[0];
+      const youScore = scores[userId] || 0;
+
+      let msg = `<strong>Status:</strong> Tournament ended. Winner: <strong>${winnerName}</strong> with <strong>${winnerScore}</strong> value.`;
+      if (winnerName === userId) {
+        msg += " You won!";
+      } else {
+        msg += ` Your score: <strong>${youScore}</strong>.`;
+      }
+
+      tournamentStatus.innerHTML = msg;
+    }
+
+    // --- UI wiring ---
+    if (micAvailable) {
+      micButton.addEventListener("click", () => {
+        try {
+          recognition.start();
+          setMicState(true);
+        } catch (e) {
+          // ignore double-start errors
+        }
+      });
+
+      recognition.onresult = (event) => {
+        const spoken = event.results[0][0].transcript;
+        const text = spoken.toLowerCase();
+        console.log("Heard:", text);
+
+        const catchData = parseCatch(text);
+        addCatchToTracker(catchData);
+
+        if (tournamentActive) {
+          addCatchToTournament(userId, catchData, true);
+        }
+      };
+
+      recognition.onend = () => {
+        setMicState(false);
+      };
+
+      recognition.onerror = (event) => {
+        console.error("Speech error:", event.error);
+        setMicState(false);
+      };
+    }
+
+    tournamentButton.addEventListener("click", () => {
+      const isHidden = tournamentSection.classList.contains("hidden");
+      if (isHidden) {
+        tournamentSection.classList.remove("hidden");
+        startTournament();
+      } else {
+        tournamentSection.classList.add("hidden");
+        resetTournament();
+      }
+    });
+
+    endTournamentButton.addEventListener("click", () => {
+      endTournament();
+    });
+
+    // Initialize
+    resetTournament();
+    setMicState(false);
+  </script>
+</body>
+</html>
